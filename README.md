@@ -12,7 +12,7 @@ Extensión nativa de Owlbear Rodeo para cambiar la ilustración de una ficha cen
 
 ## Estado
 
-Código preparado; pruebas automáticas del controlador y sintaxis realizadas localmente. La publicación, instalación y prueba en una sala real están pendientes de completar el acceso a GitHub. Las imágenes de los personajes se asignan desde la colección de Owlbear, no están incluidas en este repositorio.
+Publicado en GitHub Pages y habilitado en **The Mothy Pet**. Las pruebas automáticas del controlador y sintaxis pasan. Verificación en sala en curso. Las imágenes de los personajes se asignan desde la colección de Owlbear, no están incluidas en este repositorio.
 
 ## Instalar
 

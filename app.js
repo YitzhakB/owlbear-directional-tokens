@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;
 const status = text => { $("status").textContent = text; };
+status("Esperando conexión con la sala…");
 async function run(operation) {
   if (busy) return;
   busy = true;
@@ -91,7 +92,7 @@ $("restore").addEventListener("click", () => run(async () => {
   });
   status("Imagen original restaurada. Puedes asignar vistas nuevas."); await render();
 }));
-OBR.onReady(async () => {
+OBR.onReady(() => run(async () => {
   await updateSelection(await OBR.player.getSelection());
   OBR.player.onChange(player => { updateSelection(player.selection); });
   OBR.scene.onReadyChange(ready => {
@@ -102,4 +103,4 @@ OBR.onReady(async () => {
     if (boundId && !items.some(item => item.id === boundId)) { boundId = null; $("editor").hidden = true; status("La ficha ya no está en esta escena."); }
   });
   status(await OBR.scene.isReady() ? "Selecciona una ficha para configurar sus vistas." : "Abre una escena en la sala.");
-});
+}));

@@ -1,6 +1,6 @@
 {
   "name": "Vistas VTT",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "manifest_version": 1,
   "description": "Cambia la vista de una ficha con las flechas: frente, espalda y perfiles opcionales.",
   "icon": "https://yitzhakb.github.io/owlbear-directional-tokens/icon.svg",

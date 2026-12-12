@@ -1,10 +1,15 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.5";
+import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.6";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;
 const status = text => { $("status").textContent = text; };
 status("Esperando conexión con la sala…");
+async function refreshKeyboard() {
+  const [tool, mode] = await Promise.all([OBR.tool.getActiveTool(), OBR.tool.getActiveToolMode()]);
+  $("keyboard-status").textContent = tool !== TOOL ? "Activa Vistas VTT para usar las flechas." :
+    mode === MODE ? "Flechas listas en el tablero." : "Herramienta activa; esperando el modo de dirección.";
+}
 async function run(operation) {
   if (busy) return;
   busy = true;
@@ -81,6 +86,7 @@ $("bind").addEventListener("click", () => run(async () => {
 $("activate").addEventListener("click", () => run(async () => {
   const item = await current();
   await OBR.player.setMetadata({ [TARGET]: item.id });
+  await OBR.player.deselect();
   await OBR.tool.activateTool(TOOL);
   await OBR.tool.activateMode(TOOL, MODE);
   status("Herramienta activa. Cierra el panel y usa las flechas sobre el tablero.");
@@ -100,6 +106,9 @@ $("restore").addEventListener("click", () => run(async () => {
   status("Imagen original restaurada. Puedes asignar vistas nuevas."); await render();
 }));
 OBR.onReady(() => run(async () => {
+  await refreshKeyboard();
+  OBR.tool.onToolChange(() => { refreshKeyboard().catch(() => {}); });
+  OBR.tool.onToolModeChange(() => { refreshKeyboard().catch(() => {}); });
   await updateSelection(await OBR.player.getSelection());
   OBR.player.onChange(player => {
     updateSelection(player.selection);

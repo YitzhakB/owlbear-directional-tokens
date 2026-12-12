@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.5";
+import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.6";
 const change = makeController(OBR);
 let lastNotice = 0;
 const notify = error => {
@@ -14,6 +14,8 @@ OBR.onReady(async () => {
       id: MODE,
       icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Dirección de la ficha", filter: { activeTools: [TOOL] } }],
       preventDrag: {},
+      onActivate: () => { OBR.action.setBadgeText("↕").catch(notify); },
+      onDeactivate: () => { OBR.action.setBadgeText(undefined).catch(notify); },
       onToolClick: (_context, event) => {
         if (event.target) {
           (async () => {
@@ -43,6 +45,9 @@ OBR.onReady(async () => {
         return false;
       }
     });
+    OBR.tool.onToolChange(toolId => {
+      if (toolId === TOOL) OBR.tool.activateMode(TOOL, MODE).catch(notify);
+    });
     await OBR.contextMenu.create({
       id: `${ID}/configure`,
       icons: [{
@@ -56,6 +61,7 @@ OBR.onReady(async () => {
           const item = context.items[0];
           if (!canEdit(item, await getAccess(OBR))) throw new Error("No tienes permiso para editar esa ficha.");
           await OBR.player.setMetadata({ [TARGET]: item.id });
+          await OBR.player.deselect();
           await OBR.action.open();
         })().catch(notify);
       }

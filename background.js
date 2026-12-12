@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { TOOL, MODE, directions, makeController } from "./core.js";
+import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js";
 const change = makeController(OBR);
 let lastNotice = 0;
 const notify = error => {
@@ -12,9 +12,18 @@ OBR.onReady(async () => {
   try {
     await OBR.tool.createMode({
       id: MODE,
-      icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Dirección de la ficha" }],
+      icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Dirección de la ficha", filter: { activeTools: [TOOL] } }],
       preventDrag: {},
-      onToolClick: () => true,
+      onToolClick: (_context, event) => {
+        if (event.target) {
+          (async () => {
+            if (!canEdit(event.target, await getAccess(OBR))) return;
+            await OBR.player.setMetadata({ [TARGET]: event.target.id });
+            await OBR.player.select([event.target.id], true);
+          })().catch(notify);
+        }
+        return false;
+      },
       onKeyDown: (_context, event) => {
         const direction = directions[event.code];
         if (direction && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -26,6 +35,24 @@ OBR.onReady(async () => {
       id: TOOL,
       icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Vistas VTT · flechas" }],
       defaultMode: MODE
+    });
+    await OBR.contextMenu.create({
+      id: `${ID}/configure`,
+      icons: [{
+        icon: new URL("./icon.svg", import.meta.url).href,
+        label: "Configurar Vistas VTT",
+        filter: { every: [{ key: "type", value: "IMAGE" }, { key: "layer", value: "CHARACTER" }] }
+      }],
+      onClick: context => {
+        (async () => {
+          if (context.items.length !== 1) throw new Error("Selecciona una sola ficha para configurar sus vistas.");
+          const item = context.items[0];
+          if (!canEdit(item, await getAccess(OBR))) throw new Error("No tienes permiso para editar esa ficha.");
+          await OBR.player.setMetadata({ [TARGET]: item.id });
+          await OBR.player.select([item.id], true);
+          await OBR.action.open();
+        })().catch(notify);
+      }
     });
   } catch (error) { notify(error); }
 });

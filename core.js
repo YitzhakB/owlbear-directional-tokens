@@ -2,6 +2,7 @@ export const ID = "com.yitzhakb.vistas-vtt";
 export const DATA = `${ID}/views`;
 export const TOOL = `${ID}/tool`;
 export const MODE = `${ID}/mode`;
+export const TARGET = `${ID}/target`;
 export const directions = { ArrowDown: "front", ArrowUp: "back", ArrowLeft: "left", ArrowRight: "right" };
 export const labels = { front: "Frente ↓", back: "Espalda ↑", left: "Izquierda ←", right: "Derecha →" };
 export const clone = value => JSON.parse(JSON.stringify(value));
@@ -55,7 +56,11 @@ export function makeController(obr) {
   return function change(direction, explicitIds) {
     const operation = async () => {
       if (!(await obr.scene.isReady())) throw new Error("Abre una escena primero.");
-      const ids = explicitIds ?? await obr.player.getSelection() ?? [];
+      let ids = explicitIds ?? await obr.player.getSelection() ?? [];
+      if (!explicitIds && !ids.length) {
+        const target = (await obr.player.getMetadata())[TARGET];
+        if (typeof target === "string") ids = [target];
+      }
       if (!ids.length) throw new Error("Selecciona una ficha en el tablero.");
       const access = await getAccess(obr);
       const items = await obr.scene.items.getItems(ids);

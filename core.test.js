@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DATA, applyView, canEdit, clone, makeController, snapshot } from "./core.js";
+import { DATA, TARGET, applyView, canEdit, clone, makeController, snapshot } from "./core.js";
 
 function fixture() {
   const token = {
@@ -75,4 +75,11 @@ test("an error does not stop future direction changes", async () => {
 test("controller does not write another player's token", async () => {
   const token = fixture(), obr = mock(token); obr.player.getId = async () => "player2";
   await assert.rejects(makeController(obr)("back")); assert.equal(obr.writes.length, 0);
+});
+test("remembered token works when opening the panel clears the selection", async () => {
+  const token = fixture(), obr = mock(token);
+  obr.player.getSelection = async () => [];
+  obr.player.getMetadata = async () => ({ [TARGET]: token.id });
+  await makeController(obr)("back");
+  assert.equal(token.image.url, "https://example.org/back.png");
 });

@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js";
+import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;
@@ -62,22 +62,29 @@ async function assign(direction) {
 }
 async function updateSelection(selection) {
   selected = selection ?? [];
-  $("bind").disabled = selected.length !== 1;
+  $("bind").disabled = false;
 }
 $("bind").addEventListener("click", () => run(async () => {
   selected = await OBR.player.getSelection() ?? [];
-  if (selected.length !== 1) throw new Error("Selecciona exactamente una ficha de personaje.");
+  if (selected.length !== 1) {
+    const target = (await OBR.player.getMetadata())[TARGET];
+    if (typeof target === "string") selected = [target];
+  }
+  if (selected.length !== 1) throw new Error("Pulsa una ficha y usa Configurar Vistas VTT en su menú.");
   const [item] = await OBR.scene.items.getItems(selected);
   if (!isToken(item)) throw new Error("Selecciona una imagen en la capa Personaje.");
   if (!canEdit(item, await getAccess(OBR))) throw new Error("No tienes permiso para editar esta ficha.");
   boundId = item.id;
+  await OBR.player.setMetadata({ [TARGET]: item.id });
   await render(); status("Asigna al menos las vistas Frente y Espalda.");
 }));
 $("activate").addEventListener("click", () => run(async () => {
   const item = await current();
-  await OBR.player.select([item.id]);
+  await OBR.player.setMetadata({ [TARGET]: item.id });
+  await OBR.player.select([item.id], true);
   await OBR.tool.activateMode(TOOL, MODE);
   status("Herramienta activa. Cierra el panel y usa las flechas sobre el tablero.");
+  await OBR.action.close();
 }));
 document.querySelectorAll("[data-dir]").forEach(button => button.addEventListener("click", () => run(async () => {
   await current(); await change(button.dataset.dir, [boundId]); status(`Vista: ${labels[button.dataset.dir]}`);
@@ -94,7 +101,14 @@ $("restore").addEventListener("click", () => run(async () => {
 }));
 OBR.onReady(() => run(async () => {
   await updateSelection(await OBR.player.getSelection());
-  OBR.player.onChange(player => { updateSelection(player.selection); });
+  OBR.player.onChange(player => {
+    updateSelection(player.selection);
+    const target = player.metadata?.[TARGET];
+    if (typeof target === "string" && target !== boundId) {
+      boundId = target;
+      render().catch(error => { boundId = null; $("editor").hidden = true; status(error.message); });
+    }
+  });
   OBR.scene.onReadyChange(ready => {
     boundId = null; $("editor").hidden = true;
     status(ready ? "Selecciona una ficha para configurar sus vistas." : "Abre una escena en la sala.");
@@ -102,5 +116,9 @@ OBR.onReady(() => run(async () => {
   OBR.scene.items.onChange(items => {
     if (boundId && !items.some(item => item.id === boundId)) { boundId = null; $("editor").hidden = true; status("La ficha ya no está en esta escena."); }
   });
-  status(await OBR.scene.isReady() ? "Selecciona una ficha para configurar sus vistas." : "Abre una escena en la sala.");
+  if (await OBR.scene.isReady()) {
+    const target = (await OBR.player.getMetadata())[TARGET];
+    if (typeof target === "string") { boundId = target; await render(); }
+    status(boundId ? "Asigna las vistas de tu ficha." : "Pulsa una ficha y usa Configurar Vistas VTT en su menú.");
+  } else { status("Abre una escena en la sala."); }
 }));

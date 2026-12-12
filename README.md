@@ -26,8 +26,8 @@ GitHub Pages: en Settings → Pages, elige Deploy from a branch → main → / (
 
 1. Sube tus fichas PNG transparentes a la colección de imágenes de Owlbear.
 2. Coloca el personaje en la escena, ajusta su tamaño y selecciónalo.
-3. Abre **Vistas VTT**, pulsa **Usar ficha seleccionada** y asigna Frente y Espalda desde el selector de Owlbear. Cada dirección usa una imagen individual.
-4. Pulsa **Activar flechas en el tablero**, cierra el panel y pulsa sobre el tablero para darle el foco.
+3. Pulsa la ficha y elige **Configurar Vistas VTT** en su menú. Asigna Frente y Espalda desde el selector de Owlbear. Cada dirección usa una imagen individual. También puedes abrir el panel y pulsar **Usar ficha seleccionada**.
+4. Pulsa **Activar flechas en el tablero**: se cerrará el panel. Pulsa sobre la ficha con la herramienta Vistas VTT para elegirla y darle el foco al tablero.
 5. Con la herramienta Vistas VTT activa, pulsa ↓ o ↑. Puedes arrastrar para mover. Las teclas no se capturan globalmente al escribir en otros controles ni con otra herramienta activa.
 
 Los perfiles son opcionales. Una dirección sin imagen no cambia la ficha. Para cambiar de personaje, selecciona otra ficha y vuelve a usarla en el panel. Los atajos del tablero actúan sobre las fichas seleccionadas; los botones del panel actúan sobre la ficha indicada en el panel.

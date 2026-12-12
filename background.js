@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.6";
+import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.7";
 const change = makeController(OBR);
 let lastNotice = 0;
 const notify = error => {
@@ -13,7 +13,6 @@ OBR.onReady(async () => {
     await OBR.tool.createMode({
       id: MODE,
       icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Dirección de la ficha", filter: { activeTools: [TOOL] } }],
-      preventDrag: {},
       onActivate: () => { OBR.action.setBadgeText("↕").catch(notify); },
       onDeactivate: () => { OBR.action.setBadgeText(undefined).catch(notify); },
       onToolClick: (_context, event) => {

@@ -12,7 +12,7 @@ Extensión nativa de Owlbear Rodeo para cambiar la ilustración de una ficha cen
 
 ## Estado
 
-Publicado en GitHub Pages y habilitado en **The Mothy Pet**. Las pruebas automáticas del controlador y sintaxis pasan. Verificación en sala en curso. Las imágenes de los personajes se asignan desde la colección de Owlbear, no están incluidas en este repositorio.
+Publicado en GitHub Pages y habilitado en **The Mothy Pet**. Las pruebas automáticas del controlador y sintaxis pasan. El cambio compartido de imagen se ha comprobado en dos clientes. Las imágenes de los personajes se asignan desde la colección de Owlbear, no están incluidas en este repositorio.
 
 ## Instalar
 
@@ -27,10 +27,10 @@ GitHub Pages: en Settings → Pages, elige Deploy from a branch → main → / (
 1. Sube tus fichas PNG transparentes a la colección de imágenes de Owlbear.
 2. Coloca el personaje en la escena, ajusta su tamaño y selecciónalo.
 3. Pulsa la ficha y elige **Configurar Vistas VTT** en su menú. Asigna Frente y Espalda desde el selector de Owlbear. Cada dirección usa una imagen individual. También puedes abrir el panel y pulsar **Usar ficha seleccionada**.
-4. Pulsa **Activar flechas en el tablero**: se cerrará el panel. Pulsa sobre la ficha con la herramienta Vistas VTT para elegirla y darle el foco al tablero.
-5. Con la herramienta Vistas VTT activa, pulsa ↓ o ↑. Puedes arrastrar para mover. Las teclas no se capturan globalmente al escribir en otros controles ni con otra herramienta activa.
+4. Pulsa **Usar flechas en este panel** y mantén el panel abierto y con el foco.
+5. Pulsa ↓ o ↑. También puedes pulsar los botones de dirección. Al volver al tablero se pierde el foco del panel: vuelve a pulsar **Usar flechas en este panel** para recuperarlo. Para desplazar la ficha, usa Mover en Owlbear.
 
-Los perfiles son opcionales. Una dirección sin imagen no cambia la ficha. Para cambiar de personaje, pulsa otra ficha con la herramienta Vistas VTT o configura otra desde su menú. La extensión recuerda tu ficha activa: las flechas y los botones actúan sobre ella.
+Los perfiles son opcionales. Una dirección sin imagen no cambia la ficha. Para cambiar de personaje, usa **Elegir otra ficha en el tablero**, pulsa su ficha y vuelve a abrir el panel; también puedes configurar otra desde su menú. La extensión recuerda tu ficha activa: las flechas y los botones actúan sobre ella. La herramienta del tablero también registra los eventos de teclado del SDK, pero la opción de teclado del panel es la ruta recomendada.
 
 Configura el tamaño de la ficha antes de asignar las vistas. Cada cambio usa ese tamaño original como referencia. Para cambiarlo después, restaura la ficha, ajústala y reasigna las imágenes. Ilustraciones con márgenes transparentes diferentes pueden necesitar preparar lienzos del mismo tamaño para conseguir una alineación visual perfecta.
 
@@ -51,7 +51,7 @@ Los tests usan un doble de la API para comprobar cambios compartidos, permisos, 
 
 El único módulo remoto es el paquete oficial `@owlbear-rodeo/sdk`, fijado en `3.1.0` y servido por esm.sh. Se necesita acceso a ese CDN. Las imágenes siguen alojadas en Owlbear; la extensión no incluye cuentas, contraseñas ni servicios propios de almacenamiento.
 
-## Prueba pendiente en Owlbear
+## Comprobaciones manuales
 
 - Verificar carga de fondo, panel y herramienta.
 - Asignar dos imágenes de prueba a una ficha de personaje.

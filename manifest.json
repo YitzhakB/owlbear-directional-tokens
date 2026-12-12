@@ -1,15 +1,15 @@
 {
   "name": "Vistas VTT",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "manifest_version": 1,
   "description": "Cambia la vista de una ficha con las flechas: frente, espalda y perfiles opcionales.",
   "icon": "https://yitzhakb.github.io/owlbear-directional-tokens/icon.svg",
   "author": "YitzhakB",
-  "background_url": "https://yitzhakb.github.io/owlbear-directional-tokens/background.html?v=0.1.6",
+  "background_url": "https://yitzhakb.github.io/owlbear-directional-tokens/background.html?v=0.1.7",
   "action": {
     "title": "Vistas VTT",
     "icon": "https://yitzhakb.github.io/owlbear-directional-tokens/icon.svg",
-    "popover": "https://yitzhakb.github.io/owlbear-directional-tokens/index.html?v=0.1.6",
+    "popover": "https://yitzhakb.github.io/owlbear-directional-tokens/index.html?v=0.1.7",
     "width": 390,
     "height": 620
   }

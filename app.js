@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.6";
+import { DATA, TOOL, MODE, TARGET, directions, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.7";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;
@@ -8,7 +8,7 @@ status("Esperando conexión con la sala…");
 async function refreshKeyboard() {
   const [tool, mode] = await Promise.all([OBR.tool.getActiveTool(), OBR.tool.getActiveToolMode()]);
   $("keyboard-status").textContent = tool !== TOOL ? "Activa Vistas VTT para usar las flechas." :
-    mode === MODE ? "Flechas listas en el tablero." : "Herramienta activa; esperando el modo de dirección.";
+    mode === MODE ? "Herramienta de dirección activa." : "Herramienta activa; esperando el modo de dirección.";
 }
 async function run(operation) {
   if (busy) return;
@@ -89,12 +89,27 @@ $("activate").addEventListener("click", () => run(async () => {
   await OBR.player.deselect();
   await OBR.tool.activateTool(TOOL);
   await OBR.tool.activateMode(TOOL, MODE);
-  status("Herramienta activa. Cierra el panel y usa las flechas sobre el tablero.");
+  status("Pulsa otra ficha en el tablero y vuelve a abrir Vistas VTT.");
   await OBR.action.close();
 }));
 document.querySelectorAll("[data-dir]").forEach(button => button.addEventListener("click", () => run(async () => {
   await current(); await change(button.dataset.dir, [boundId]); status(`Vista: ${labels[button.dataset.dir]}`);
 })));
+$("panel-keyboard").addEventListener("click", () => run(async () => {
+  await current();
+  $("keyboard-pad").focus();
+  $("keyboard-status").textContent = "Teclado de este panel activo.";
+  status("Listo: ↑ espalda · ↓ frente. Mantén el foco en este panel.");
+}));
+document.addEventListener("keydown", event => {
+  const direction = directions[event.code] || directions[event.key];
+  if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
+  event.preventDefault();
+  if (event.repeat || busy || !boundId) return;
+  change(direction, [boundId]).then(() => status(`Vista: ${labels[direction]}`))
+    .catch(error => status(error.message));
+});
 $("restore").addEventListener("click", () => run(async () => {
   const item = await current();
   if (!item.metadata[DATA]) return;

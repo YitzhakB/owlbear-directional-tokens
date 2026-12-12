@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.4";
+import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.5";
 const change = makeController(OBR);
 let lastNotice = 0;
 const notify = error => {
@@ -19,22 +19,29 @@ OBR.onReady(async () => {
           (async () => {
             if (!canEdit(event.target, await getAccess(OBR))) return;
             await OBR.player.setMetadata({ [TARGET]: event.target.id });
-            await OBR.player.select([event.target.id], true);
           })().catch(notify);
         }
         return false;
       },
       onKeyDown: (_context, event) => {
-        const direction = directions[event.code];
+        const direction = directions[event.code] || directions[event.key] ||
+          ({ Down: "front", Up: "back", Left: "left", Right: "right" })[event.key];
         if (direction && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-          change(direction).catch(notify);
+          change(direction).then(() => OBR.action.setBadgeText(
+            ({ front: "↓", back: "↑", left: "←", right: "→" })[direction]
+          )).catch(notify);
         }
       }
     });
     await OBR.tool.create({
       id: TOOL,
       icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Vistas VTT · flechas" }],
-      defaultMode: MODE
+      defaultMode: MODE,
+      onClick: async () => {
+        await OBR.tool.activateTool(TOOL);
+        await OBR.tool.activateMode(TOOL, MODE);
+        return false;
+      }
     });
     await OBR.contextMenu.create({
       id: `${ID}/configure`,
@@ -49,7 +56,6 @@ OBR.onReady(async () => {
           const item = context.items[0];
           if (!canEdit(item, await getAccess(OBR))) throw new Error("No tienes permiso para editar esa ficha.");
           await OBR.player.setMetadata({ [TARGET]: item.id });
-          await OBR.player.select([item.id], true);
           await OBR.action.open();
         })().catch(notify);
       }

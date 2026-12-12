@@ -30,7 +30,7 @@ GitHub Pages: en Settings → Pages, elige Deploy from a branch → main → / (
 4. Pulsa **Activar flechas en el tablero**: se cerrará el panel. Pulsa sobre la ficha con la herramienta Vistas VTT para elegirla y darle el foco al tablero.
 5. Con la herramienta Vistas VTT activa, pulsa ↓ o ↑. Puedes arrastrar para mover. Las teclas no se capturan globalmente al escribir en otros controles ni con otra herramienta activa.
 
-Los perfiles son opcionales. Una dirección sin imagen no cambia la ficha. Para cambiar de personaje, selecciona otra ficha y vuelve a usarla en el panel. Los atajos del tablero actúan sobre las fichas seleccionadas; los botones del panel actúan sobre la ficha indicada en el panel.
+Los perfiles son opcionales. Una dirección sin imagen no cambia la ficha. Para cambiar de personaje, pulsa otra ficha con la herramienta Vistas VTT o configura otra desde su menú. La extensión recuerda tu ficha activa: las flechas y los botones actúan sobre ella.
 
 Configura el tamaño de la ficha antes de asignar las vistas. Cada cambio usa ese tamaño original como referencia. Para cambiarlo después, restaura la ficha, ajústala y reasigna las imágenes. Ilustraciones con márgenes transparentes diferentes pueden necesitar preparar lienzos del mismo tamaño para conseguir una alineación visual perfecta.
 

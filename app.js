@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.4";
+import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.5";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;
@@ -81,7 +81,7 @@ $("bind").addEventListener("click", () => run(async () => {
 $("activate").addEventListener("click", () => run(async () => {
   const item = await current();
   await OBR.player.setMetadata({ [TARGET]: item.id });
-  await OBR.player.select([item.id], true);
+  await OBR.tool.activateTool(TOOL);
   await OBR.tool.activateMode(TOOL, MODE);
   status("Herramienta activa. Cierra el panel y usa las flechas sobre el tablero.");
   await OBR.action.close();

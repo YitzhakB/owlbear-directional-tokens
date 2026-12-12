@@ -56,10 +56,11 @@ export function makeController(obr) {
   return function change(direction, explicitIds) {
     const operation = async () => {
       if (!(await obr.scene.isReady())) throw new Error("Abre una escena primero.");
-      let ids = explicitIds ?? await obr.player.getSelection() ?? [];
-      if (!explicitIds && !ids.length) {
+      let ids = explicitIds;
+      if (!ids) {
         const target = (await obr.player.getMetadata())[TARGET];
         if (typeof target === "string") ids = [target];
+        else ids = await obr.player.getSelection() ?? [];
       }
       if (!ids.length) throw new Error("Selecciona una ficha en el tablero.");
       const access = await getAccess(obr);

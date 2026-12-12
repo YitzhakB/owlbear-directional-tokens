@@ -53,7 +53,7 @@ test("player ownership permissions are respected; GM can edit", () => {
 function mock(token) {
   const writes = [];
   return {
-    writes, player: { getRole: async () => "PLAYER", getId: async () => "player1", getSelection: async () => [token.id] },
+    writes, player: { getRole: async () => "PLAYER", getId: async () => "player1", getSelection: async () => [token.id], getMetadata: async () => ({}) },
     room: { getPermissions: async () => ["CHARACTER_UPDATE", "CHARACTER_OWNER_ONLY"] },
     scene: { isReady: async () => true, items: {
       getItems: async ids => ids.includes(token.id) ? [clone(token)] : [],

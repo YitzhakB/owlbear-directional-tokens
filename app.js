@@ -1,0 +1,105 @@
+import OBR from "./sdk.js";
+import { DATA, TOOL, MODE, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js";
+const $ = id => document.getElementById(id);
+const change = makeController(OBR);
+let selected = [], boundId = null, busy = false;
+const status = text => { $("status").textContent = text; };
+async function run(operation) {
+  if (busy) return;
+  busy = true;
+  try { await operation(); }
+  catch (error) { status(error.message || "No se pudo completar la operación."); }
+  finally { busy = false; }
+}
+async function current() {
+  if (!(await OBR.scene.isReady())) throw new Error("Abre una escena en la sala.");
+  if (!boundId) throw new Error("Selecciona una ficha y pulsa Usar ficha seleccionada.");
+  const [item] = await OBR.scene.items.getItems([boundId]);
+  if (!item || !canEdit(item, await getAccess(OBR))) throw new Error("Esta ficha ya no está disponible o no tienes permiso para editarla.");
+  return item;
+}
+async function render() {
+  if (!boundId) { $("editor").hidden = true; return; }
+  const item = await current();
+  $("token-name").textContent = item.name || "Personaje sin nombre";
+  $("editor").hidden = false;
+  $("views").replaceChildren();
+  for (const [direction, label] of Object.entries(labels)) {
+    const view = item.metadata[DATA]?.views?.[direction];
+    const card = document.createElement("div"); card.className = "view";
+    const title = document.createElement("strong"); title.textContent = label;
+    const preview = document.createElement("div"); preview.className = "preview";
+    if (validView(view)) {
+      const img = document.createElement("img"); img.src = view.image.url; img.alt = label; preview.append(img);
+    } else { const text = document.createElement("span"); text.textContent = "Sin asignar"; preview.append(text); }
+    const choose = document.createElement("button"); choose.textContent = view ? "Cambiar imagen" : "Asignar imagen";
+    choose.addEventListener("click", () => run(() => assign(direction)));
+    card.append(title, preview, choose); $("views").append(card);
+  }
+  for (const button of document.querySelectorAll("[data-dir]")) {
+    button.disabled = !validView(item.metadata[DATA]?.views?.[button.dataset.dir]);
+  }
+}
+async function assign(direction) {
+  // Capture the destination before opening the picker; selection can change while it is open.
+  const targetId = (await current()).id;
+  const [asset] = await OBR.assets.downloadImages(false, undefined, "CHARACTER");
+  if (!asset) return;
+  if (!validView(asset)) throw new Error("Elige una imagen válida de tu colección.");
+  const [latest] = await OBR.scene.items.getItems([targetId]);
+  if (!latest || !canEdit(latest, await getAccess(OBR))) throw new Error("Ya no puedes editar esa ficha.");
+  await OBR.scene.items.updateItems([targetId], drafts => {
+    const draft = drafts[0];
+    const data = draft.metadata[DATA] ?? { version: 1, original: snapshot(draft), views: {} };
+    data.views[direction] = snapshot(asset);
+    // Let reassigned artwork apply on the next direction press.
+    if (data.direction === direction) delete data.direction;
+    draft.metadata[DATA] = data;
+  });
+  status(`${labels[direction]} asignada. Puedes probarla con el botón de dirección.`);
+  await render();
+}
+async function updateSelection(selection) {
+  selected = selection ?? [];
+  $("bind").disabled = selected.length !== 1;
+}
+$("bind").addEventListener("click", () => run(async () => {
+  selected = await OBR.player.getSelection() ?? [];
+  if (selected.length !== 1) throw new Error("Selecciona exactamente una ficha de personaje.");
+  const [item] = await OBR.scene.items.getItems(selected);
+  if (!isToken(item)) throw new Error("Selecciona una imagen en la capa Personaje.");
+  if (!canEdit(item, await getAccess(OBR))) throw new Error("No tienes permiso para editar esta ficha.");
+  boundId = item.id;
+  await render(); status("Asigna al menos las vistas Frente y Espalda.");
+}));
+$("activate").addEventListener("click", () => run(async () => {
+  const item = await current();
+  await OBR.player.select([item.id]);
+  await OBR.tool.activateMode(TOOL, MODE);
+  status("Herramienta activa. Cierra el panel y usa las flechas sobre el tablero.");
+}));
+document.querySelectorAll("[data-dir]").forEach(button => button.addEventListener("click", () => run(async () => {
+  await current(); await change(button.dataset.dir, [boundId]); status(`Vista: ${labels[button.dataset.dir]}`);
+})));
+$("restore").addEventListener("click", () => run(async () => {
+  const item = await current();
+  if (!item.metadata[DATA]) return;
+  await OBR.scene.items.updateItems([item.id], drafts => {
+    const draft = drafts[0], original = draft.metadata[DATA]?.original;
+    if (original) { draft.image = clone(original.image); draft.grid = clone(original.grid); draft.scale = clone(original.scale); }
+    delete draft.metadata[DATA];
+  });
+  status("Imagen original restaurada. Puedes asignar vistas nuevas."); await render();
+}));
+OBR.onReady(async () => {
+  await updateSelection(await OBR.player.getSelection());
+  OBR.player.onChange(player => { updateSelection(player.selection); });
+  OBR.scene.onReadyChange(ready => {
+    boundId = null; $("editor").hidden = true;
+    status(ready ? "Selecciona una ficha para configurar sus vistas." : "Abre una escena en la sala.");
+  });
+  OBR.scene.items.onChange(items => {
+    if (boundId && !items.some(item => item.id === boundId)) { boundId = null; $("editor").hidden = true; status("La ficha ya no está en esta escena."); }
+  });
+  status(await OBR.scene.isReady() ? "Selecciona una ficha para configurar sus vistas." : "Abre una escena en la sala.");
+});

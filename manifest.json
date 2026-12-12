@@ -1,0 +1,16 @@
+{
+  "name": "Vistas VTT",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "Cambia la vista de una ficha con las flechas: frente, espalda y perfiles opcionales.",
+  "icon": "./icon.svg",
+  "author": "YitzhakB",
+  "background_url": "./background.html",
+  "action": {
+    "title": "Vistas VTT",
+    "icon": "./icon.svg",
+    "popover": "./index.html",
+    "width": 390,
+    "height": 620
+  }
+}

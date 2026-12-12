@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js";
+import { DATA, TOOL, MODE, TARGET, labels, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.1.4";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let selected = [], boundId = null, busy = false;

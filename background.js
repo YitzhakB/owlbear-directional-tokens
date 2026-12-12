@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js";
+import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.4";
 const change = makeController(OBR);
 let lastNotice = 0;
 const notify = error => {

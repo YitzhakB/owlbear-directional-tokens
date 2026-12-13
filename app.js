@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { DATA, TOOL, MODE, TARGET, keys, labels, directionForKey, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.2.0";
+import { DATA, TOOL, MODE, TARGET, keys, labels, directionForKey, snapshot, validView, clone, canEdit, getAccess, makeController, isToken } from "./core.js?v=0.2.1";
 const $ = id => document.getElementById(id);
 const change = makeController(OBR);
 let boundId = null, busy = false;
@@ -132,3 +132,4 @@ OBR.onReady(() => run(async () => {
   if (typeof target === "string") { try { await bind(target); } catch { clearTarget(); } }
   else clearTarget();
 }));
+

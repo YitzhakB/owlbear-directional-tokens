@@ -1,5 +1,5 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, keys, labels, directionForKey, makeController, canEdit, getAccess } from "./core.js?v=0.2.0";
+import { ID, TOOL, MODE, TARGET, keys, labels, directionForKey, makeController, canEdit, getAccess } from "./core.js?v=0.2.1";
 const change = makeController(OBR);
 const icons = { front: "↓", back: "↑" };
 const show = direction => change(direction).then(() => OBR.action.setBadgeText(icons[direction])).catch(notify);
@@ -14,6 +14,8 @@ OBR.onReady(async () => {
   try {
     await OBR.tool.createMode({
       id: MODE,
+      // Keep Owlbear's native pan, item drag and transformer behavior.
+      preventDrag: { activeTools: [TOOL] },
       icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Dirección de la ficha", filter: { activeTools: [TOOL] } }],
       onActivate: () => { OBR.action.setBadgeText("↕").catch(notify); },
       onDeactivate: () => { OBR.action.setBadgeText(undefined).catch(notify); },
@@ -24,7 +26,7 @@ OBR.onReady(async () => {
             await OBR.player.setMetadata({ [TARGET]: event.target.id });
           })().catch(notify);
         }
-        return false;
+        return true;
       },
       onKeyDown: (_context, event) => {
         const direction = directionForKey(event);
@@ -73,3 +75,4 @@ OBR.onReady(async () => {
     });
   } catch (error) { notify(error); }
 });
+

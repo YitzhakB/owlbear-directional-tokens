@@ -1,16 +1,17 @@
 {
   "name": "Vistas VTT",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "manifest_version": 1,
   "description": "Cambia la vista de una ficha con I y K: frente y espalda.",
   "icon": "https://yitzhakb.github.io/owlbear-directional-tokens/icon.svg",
   "author": "YitzhakB",
-  "background_url": "https://yitzhakb.github.io/owlbear-directional-tokens/background.html?v=0.2.0",
+  "background_url": "https://yitzhakb.github.io/owlbear-directional-tokens/background.html?v=0.2.1",
   "action": {
     "title": "Vistas VTT",
     "icon": "https://yitzhakb.github.io/owlbear-directional-tokens/icon.svg",
-    "popover": "https://yitzhakb.github.io/owlbear-directional-tokens/index.html?v=0.2.0",
+    "popover": "https://yitzhakb.github.io/owlbear-directional-tokens/index.html?v=0.2.1",
     "width": 300,
     "height": 340
   }
 }
+

@@ -16,7 +16,7 @@ Las direccionales quedan disponibles para los controles normales de Owlbear. Los
 3. Pulsa **Activar I / K en el tablero** y vuelve al tablero.
 4. Pulsa **I/K**. Para cambiar de personaje, pulsa su ficha con la herramienta Vistas VTT o abre su menú de configuración.
 
-También hay botones de dirección y una opción **Usar teclado en este panel**. **Opciones → Restaurar imagen original** retira la configuración de vistas de esa ficha. Usa la herramienta Mover de Owlbear para desplazarla.
+También hay botones de dirección y una opción **Usar teclado en este panel**. **Opciones → Restaurar imagen original** retira la configuración de vistas de esa ficha. Con Vistas VTT activa puedes arrastrar el tablero para desplazarte y mover las fichas usando los controles normales de Owlbear.
 
 El panel se ajusta a su contenido. Las vistas se guardan con la ficha en la escena. Los cambios se aplican a la misma ficha compartida: conserva su ID, posición, rotación, nombre, adjuntos y datos de otras extensiones. Respeta los permisos de edición y propiedad de personajes.
 

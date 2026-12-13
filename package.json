@@ -1,7 +1,8 @@
 {
   "name": "owlbear-directional-tokens",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test", "check": "node --check app.js && node --check background.js && node --check core.js" }
 }
+

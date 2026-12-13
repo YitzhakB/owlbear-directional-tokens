@@ -3,8 +3,13 @@ export const DATA = `${ID}/views`;
 export const TOOL = `${ID}/tool`;
 export const MODE = `${ID}/mode`;
 export const TARGET = `${ID}/target`;
-export const directions = { ArrowDown: "front", ArrowUp: "back", ArrowLeft: "left", ArrowRight: "right" };
-export const labels = { front: "Frente ↓", back: "Espalda ↑", left: "Izquierda ←", right: "Derecha →" };
+export const directions = { KeyI: "back", KeyK: "front" };
+export const keys = { front: "K", back: "I" };
+export const labels = { front: "Frente", back: "Espalda" };
+export function directionForKey(event) {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return undefined;
+  return directions[event.code] || ({ i: "back", k: "front" })[event.key?.toLowerCase()];
+}
 export const clone = value => JSON.parse(JSON.stringify(value));
 export function isToken(item) { return item?.type === "IMAGE" && item.layer === "CHARACTER"; }
 export function snapshot(item) {

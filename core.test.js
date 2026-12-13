@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DATA, TARGET, applyView, canEdit, clone, makeController, snapshot } from "./core.js";
+import { DATA, TARGET, applyView, canEdit, clone, makeController, snapshot, directionForKey } from "./core.js";
 
 function fixture() {
   const token = {
@@ -82,4 +82,12 @@ test("remembered token works when opening the panel clears the selection", async
   obr.player.getMetadata = async () => ({ [TARGET]: token.id });
   await makeController(obr)("back");
   assert.equal(token.image.url, "https://example.org/back.png");
+});
+test("I and K choose views while other keys remain available to Owlbear", () => {
+  for (const [code, expected] of Object.entries({KeyI:"back",KeyK:"front"})) {
+    assert.equal(directionForKey({code}), expected);
+  }
+  assert.equal(directionForKey({key:"K"}), "front");
+  for (const code of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "KeyS", "KeyD", "KeyJ", "KeyL"]) assert.equal(directionForKey({code}), undefined);
+  for (const modifier of ["ctrlKey", "altKey", "metaKey", "shiftKey", "repeat"]) assert.equal(directionForKey({code:"KeyI",[modifier]:true}), undefined);
 });

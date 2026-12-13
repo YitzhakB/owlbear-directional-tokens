@@ -1,6 +1,8 @@
 import OBR from "./sdk.js";
-import { ID, TOOL, MODE, TARGET, directions, makeController, canEdit, getAccess } from "./core.js?v=0.1.7";
+import { ID, TOOL, MODE, TARGET, keys, labels, directionForKey, makeController, canEdit, getAccess } from "./core.js?v=0.2.0";
 const change = makeController(OBR);
+const icons = { front: "↓", back: "↑" };
+const show = direction => change(direction).then(() => OBR.action.setBadgeText(icons[direction])).catch(notify);
 let lastNotice = 0;
 const notify = error => {
   if (Date.now() - lastNotice > 1800) {
@@ -25,18 +27,13 @@ OBR.onReady(async () => {
         return false;
       },
       onKeyDown: (_context, event) => {
-        const direction = directions[event.code] || directions[event.key] ||
-          ({ Down: "front", Up: "back", Left: "left", Right: "right" })[event.key];
-        if (direction && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-          change(direction).then(() => OBR.action.setBadgeText(
-            ({ front: "↓", back: "↑", left: "←", right: "→" })[direction]
-          )).catch(notify);
-        }
+        const direction = directionForKey(event);
+        if (direction) show(direction);
       }
     });
     await OBR.tool.create({
       id: TOOL,
-      icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Vistas VTT · flechas" }],
+      icons: [{ icon: new URL("./icon.svg", import.meta.url).href, label: "Vistas VTT · I / K" }],
       defaultMode: MODE,
       onClick: async () => {
         await OBR.tool.activateTool(TOOL);
@@ -47,6 +44,15 @@ OBR.onReady(async () => {
     OBR.tool.onToolChange(toolId => {
       if (toolId === TOOL) OBR.tool.activateMode(TOOL, MODE).catch(notify);
     });
+    for (const [direction, key] of Object.entries(keys)) {
+      await OBR.tool.createAction({
+        id: `${ID}/view-${direction}`,
+        shortcut: key,
+        icons: [{ icon: new URL(`./${direction}.svg`, import.meta.url).href,
+          label: `${labels[direction]} (${key})`, filter: { activeTools: [TOOL] } }],
+        onClick: () => show(direction)
+      });
+    }
     await OBR.contextMenu.create({
       id: `${ID}/configure`,
       icons: [{

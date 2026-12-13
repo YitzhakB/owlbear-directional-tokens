@@ -1,19 +1,17 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vistas VTT</title><link rel="stylesheet" href="./style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vistas VTT</title><link rel="stylesheet" href="./style.css?v=0.2.0"></head>
 <body><main>
-  <header><span class="eyebrow">FICHAS CON DIRECCIÓN</span><h1>Vistas VTT <span>↕</span></h1><p>Una ficha. Distintas vistas.</p></header>
-  <div id="status" role="status" aria-live="polite">Conectando con Owlbear…</div>
-  <p id="keyboard-status" class="hint"></p>
-  <section><h2 id="token-name">Selecciona una ficha</h2><p class="muted">Selecciona un personaje en el tablero. Sus vistas se guardan con la escena.</p><button id="bind" disabled>Usar ficha seleccionada</button></section>
+  <header><h1>Vistas VTT</h1><button id="bind" class="quiet" title="Usar ficha seleccionada">Seleccionar</button></header>
+  <p id="token-name" class="token-name">Elige una ficha</p>
   <section id="editor" hidden>
     <div class="views" id="views"></div>
-    <p class="hint">Elige imágenes de tu colección de Owlbear. Sube allí tus PNG transparentes antes de asignarlos.</p>
-    <button id="panel-keyboard" class="primary">Usar flechas en este panel</button>
-    <p class="hint">Mantén este panel abierto y con el foco para usar ↑ espalda y ↓ frente. Para desplazar la ficha, usa Mover en Owlbear.</p>
-    <div id="keyboard-pad" class="pad" role="group" tabindex="0" aria-label="Teclado de vistas"><button data-dir="back" aria-label="Mostrar espalda">↑</button><div><button data-dir="left" aria-label="Mostrar izquierda">←</button><button data-dir="front" aria-label="Mostrar frente">↓</button><button data-dir="right" aria-label="Mostrar derecha">→</button></div></div>
-    <button id="activate" class="subtle">Elegir otra ficha en el tablero</button>
-    <p class="hint">Los perfiles son opcionales. Puedes usar estos botones también desde el teléfono.</p>
-    <button id="restore" class="subtle">Restaurar imagen original y quitar vistas</button>
+    <div id="keyboard-pad" class="controls" role="group" tabindex="0" aria-label="Controles de vistas">
+      <button data-dir="back" aria-label="Espalda (I)">I</button><button data-dir="front" aria-label="Frente (K)">K</button>
+    </div>
+    <button id="activate" class="primary">Activar I / K en el tablero</button>
+    <button id="panel-keyboard" class="text-button">Usar teclado en este panel</button>
+    <details class="options"><summary>Opciones</summary><button id="restore" class="quiet">Restaurar imagen original</button></details>
   </section>
-  <footer>El cambio es visible para todos en la sala.</footer>
-</main><script type="module" src="./app.js?v=0.1.7"></script></body></html>
+  <p id="status" role="status" aria-live="polite">Conectando…</p>
+  <p id="keyboard-status" class="keyboard-status"></p>
+</main><script type="module" src="./app.js?v=0.2.0"></script></body></html>
